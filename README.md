@@ -9,7 +9,8 @@ plain-language reading and answer questions about the chart.
 | Part | State |
 | --- | --- |
 | Chart engine: ascendant, nine grahas, nakshatra and pada, houses | Working, tested |
-| Vimshottari dasha periods | Working, tested |
+| Vimshottari dasha periods and their sub-periods (antardashas) | Working, tested |
+| Navamsa (D9) chart | Working, tested |
 | API (`POST /chart`) | Working, tested |
 | AI reading of the chart (`POST /reading`, Gemini) | Working with an API key |
 | AI chat about the chart with follow-ups (`POST /chat`, streamed by `POST /chat/stream`) | Working with an API key |
