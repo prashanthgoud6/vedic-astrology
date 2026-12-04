@@ -121,3 +121,55 @@ def test_chart_endpoint_rejects_bad_input():
     assert client.post(
         "/chart", json={**base, "timezone": "Asia/Kolkata", "latitude": 120}
     ).status_code == 422
+
+
+def test_navamsa_sign_follows_the_standard_rule():
+    from app.chart import SIGNS, navamsa_sign_index
+
+    # The first navamsa of each element's signs starts from a fixed sign:
+    # fire from Aries, earth from Capricorn, air from Libra, water from Cancer.
+    assert SIGNS[navamsa_sign_index(0)] == "Aries"
+    assert SIGNS[navamsa_sign_index(30)] == "Capricorn"
+    assert SIGNS[navamsa_sign_index(60)] == "Libra"
+    assert SIGNS[navamsa_sign_index(90)] == "Cancer"
+    # 3 degrees 20 minutes into Aries the second navamsa, Taurus, begins.
+    assert SIGNS[navamsa_sign_index(3.34)] == "Taurus"
+    assert SIGNS[navamsa_sign_index(359.9)] == "Pisces"
+
+
+def test_every_point_has_a_navamsa_placement():
+    chart = compute_chart(date(1995, 8, 15), time(14, 30), "Asia/Kolkata", 17.385, 78.4867)
+    assert chart["ascendant"]["navamsa_house"] == 1
+    for planet in chart["planets"]:
+        assert planet["navamsa_sign"]
+        assert 1 <= planet["navamsa_house"] <= 12
+    rahu = next(p for p in chart["planets"] if p["name"] == "Rahu")
+    ketu = next(p for p in chart["planets"] if p["name"] == "Ketu")
+    # Opposite points stay opposite on the navamsa chart.
+    assert (ketu["navamsa_house"] - rahu["navamsa_house"]) % 12 == 6
+
+
+def test_antardashas_fill_each_major_period_exactly():
+    chart = compute_chart(date(1995, 8, 15), time(14, 30), "Asia/Kolkata", 17.385, 78.4867)
+    for dasha in chart["dashas"]:
+        subs = dasha["antardashas"]
+        assert len(subs) == 9
+        assert subs[0]["lord"] == dasha["lord"]
+        assert subs[0]["start"] == dasha["start"]
+        assert abs((subs[-1]["end"] - dasha["end"]).days) <= 1
+        for earlier, later in zip(subs, subs[1:]):
+            assert earlier["end"] == later["start"]
+
+
+def test_antardasha_lengths_are_proportional():
+    chart = compute_chart(date(1995, 8, 15), time(14, 30), "Asia/Kolkata", 17.385, 78.4867)
+    venus = next(d for d in chart["dashas"] if d["lord"] == "Venus")
+    first = venus["antardashas"][0]
+    # Venus in Venus lasts 20 * 20 / 120 years = 3 years 4 months.
+    assert abs((first["end"] - first["start"]).days - 1217) <= 2
+
+
+def test_current_antardasha_is_inside_the_current_dasha():
+    chart = compute_chart(date(1995, 8, 15), time(14, 30), "Asia/Kolkata", 17.385, 78.4867)
+    current, sub = chart["current_dasha"], chart["current_antardasha"]
+    assert current["start"] <= sub["start"] and sub["end"] <= current["end"]

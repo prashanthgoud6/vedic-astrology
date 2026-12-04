@@ -285,3 +285,14 @@ def test_chat_stream_endpoint_reports_unavailable_service(monkeypatch):
     response = TestClient(main.app).post("/chat/stream", json={**BIRTH, "messages": CONVERSATION})
     assert response.status_code == 503
     assert response.json() == {"detail": "busy"}
+
+
+def test_prompt_leaves_out_sub_periods_of_other_dashas():
+    chart = {
+        **CHART,
+        "dashas": [{"lord": "Sun", "start": "2026-05-17", "end": "2032-05-16", "antardashas": [{"lord": "SUBMARKER"}]}],
+        "current_dasha": {"lord": "Sun", "antardashas": [{"lord": "KEPTMARKER"}]},
+    }
+    prompt = build_prompt(chart)
+    assert "SUBMARKER" not in prompt
+    assert "KEPTMARKER" in prompt
