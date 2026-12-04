@@ -1,7 +1,8 @@
 # Vedic Astrology
 
 Calculates a Vedic (sidereal) birth chart from a date, time and place of
-birth. An AI layer that explains the chart in plain language is planned.
+birth, shows it on a web page, and uses an AI model (Gemini) to write a
+plain-language reading and answer questions about the chart.
 
 ## Status
 
