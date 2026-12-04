@@ -3,6 +3,7 @@ export default function Summary({ chart }) {
   const moon = chart.planets.find((planet) => planet.name === 'Moon')
   const sun = chart.planets.find((planet) => planet.name === 'Sun')
   const current = chart.current_dasha
+  const sub = chart.current_antardasha
 
   const facts = [
     { label: 'Ascendant (Lagna)', value: chart.ascendant.sign, detail: `${chart.ascendant.nakshatra} nakshatra` },
@@ -10,7 +11,7 @@ export default function Summary({ chart }) {
     { label: 'Birth star', value: moon.nakshatra, detail: `Pada ${moon.pada}` },
     { label: 'Sun sign', value: sun.sign, detail: `House ${sun.house}` },
     current
-      ? { label: 'Current period', value: `${current.lord} dasha`, detail: `until ${current.end.slice(0, 4)}` }
+      ? { label: 'Current period', value: `${current.lord} dasha`, detail: sub ? `${sub.lord} sub-period now` : `until ${current.end.slice(0, 4)}` }
       : { label: 'Current period', value: 'None', detail: 'Outside the 120-year cycle' },
   ]
 

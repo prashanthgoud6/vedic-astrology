@@ -2,6 +2,10 @@ import { useState } from 'react'
 import { PLANETS } from './planets'
 
 const DAY = 24 * 60 * 60 * 1000
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+// '2026-09-03' -> 'Sep 2026'
+const monthYear = (dateText) => `${MONTHS[Number(dateText.slice(5, 7)) - 1]} ${dateText.slice(0, 4)}`
 
 export default function DashaTimeline({ chart }) {
   const dashas = chart.dashas
@@ -12,6 +16,9 @@ export default function DashaTimeline({ chart }) {
   const share = (from, to) => ((new Date(to) - new Date(from)) / total) * 100
 
   const current = chart.current_dasha
+  const currentSub = chart.current_antardasha
+  // Which period's sub-periods are shown; the current one to begin with.
+  const [open, setOpen] = useState(current ? current.start : null)
   // Read the clock once, when the timeline first appears.
   const [now] = useState(() => new Date())
   const nowPosition = now >= cycleStart && now <= cycleEnd ? ((now - cycleStart) / total) * 100 : null
@@ -37,17 +44,45 @@ export default function DashaTimeline({ chart }) {
       <ol className="dashas">
         {dashas.map((dasha) => {
           const isCurrent = current && dasha.start === current.start
+          const isOpen = open === dasha.start
           return (
             <li key={dasha.start} className={isCurrent ? 'current' : ''}>
-              <span className="dot" style={{ background: PLANETS[dasha.lord].color }} />
-              <strong>{dasha.lord}</strong>
-              <span>
-                {dasha.start.slice(0, 4)} – {dasha.end.slice(0, 4)}
-              </span>
-              <span className="muted age">
-                age {ageAt(dasha.start)}–{ageAt(dasha.end)}
-              </span>
-              {isCurrent && <span className="tag">now</span>}
+              <button
+                type="button"
+                className="dasha-row"
+                aria-expanded={isOpen}
+                onClick={() => setOpen(isOpen ? null : dasha.start)}
+              >
+                <span className="dot" style={{ background: PLANETS[dasha.lord].color }} />
+                <strong>{dasha.lord}</strong>
+                <span>
+                  {dasha.start.slice(0, 4)} – {dasha.end.slice(0, 4)}
+                </span>
+                <span className="muted age">
+                  age {ageAt(dasha.start)}–{ageAt(dasha.end)}
+                </span>
+                {isCurrent && <span className="tag">now</span>}
+                <span className="chevron" aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
+              </button>
+              {isOpen && (
+                <ol className="subs">
+                  {dasha.antardashas.map((sub) => {
+                    const subNow = isCurrent && currentSub && sub.start === currentSub.start
+                    return (
+                      <li key={sub.start} className={subNow ? 'current' : ''}>
+                        <span className="dot" style={{ background: PLANETS[sub.lord].color }} />
+                        <span className="sub-lord">
+                          {dasha.lord} – {sub.lord}
+                        </span>
+                        <span className="muted">
+                          {monthYear(sub.start)} – {monthYear(sub.end)}
+                        </span>
+                        {subNow && <span className="tag">now</span>}
+                      </li>
+                    )
+                  })}
+                </ol>
+              )}
             </li>
           )
         })}

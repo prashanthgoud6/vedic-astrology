@@ -13,15 +13,19 @@ const SIGN_CELLS = {
   Scorpio: [4, 2], Sagittarius: [4, 1], Capricorn: [3, 1], Aquarius: [2, 1],
 }
 
-export default function SouthIndianChart({ chart }) {
+// variant 'rasi' draws the main chart; 'navamsa' draws the D9 chart, where
+// each planet sits in its navamsa sign instead.
+export default function SouthIndianChart({ chart, variant = 'rasi' }) {
+  const isNavamsa = variant === 'navamsa'
+  const signOf = (point) => (isNavamsa ? point.navamsa_sign : point.sign)
   const bySign = {}
   for (const planet of chart.planets) {
-    ;(bySign[planet.sign] ||= []).push(planet)
+    ;(bySign[signOf(planet)] ||= []).push(planet)
   }
-  const ascendantIndex = SIGNS.indexOf(chart.ascendant.sign)
+  const ascendantIndex = SIGNS.indexOf(signOf(chart.ascendant))
 
   return (
-    <div className="chart" role="img" aria-label="South Indian style birth chart">
+    <div className="chart" role="img" aria-label={isNavamsa ? 'Navamsa chart, South Indian style' : 'Birth chart, South Indian style'}>
       {SIGNS.map((sign, index) => {
         const [row, column] = SIGN_CELLS[sign]
         const isAscendant = index === ascendantIndex
@@ -47,6 +51,7 @@ export default function SouthIndianChart({ chart }) {
                 >
                   {PLANETS[planet.name].short}
                   {planet.retrograde ? '℞' : ''}
+                  {isNavamsa && planet.sign === planet.navamsa_sign ? '*' : ''}
                 </span>
               ))}
             </span>
@@ -54,9 +59,9 @@ export default function SouthIndianChart({ chart }) {
         )
       })}
       <div className="centre">
-        <strong>Rasi chart</strong>
-        <span>{chart.ascendant.sign} rising</span>
-        <span className="muted">Lahiri · whole-sign houses</span>
+        <strong>{isNavamsa ? 'Navamsa (D9)' : 'Rasi (D1)'}</strong>
+        <span>{signOf(chart.ascendant)} rising</span>
+        <span className="muted">{isNavamsa ? '* same sign as in the Rasi chart' : 'Lahiri · whole-sign houses'}</span>
       </div>
     </div>
   )

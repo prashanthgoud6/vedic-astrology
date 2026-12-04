@@ -22,6 +22,7 @@ function PlanetTable({ chart }) {
             <th>Nakshatra</th>
             <th>Pada</th>
             <th>House</th>
+            <th>Navamsa</th>
           </tr>
         </thead>
         <tbody>
@@ -37,6 +38,10 @@ function PlanetTable({ chart }) {
               <td>{row.nakshatra}</td>
               <td>{row.pada}</td>
               <td>{row.house}</td>
+              <td>
+                {row.navamsa_sign}
+                {row.name !== 'Ascendant' && row.sign === row.navamsa_sign && <span className="tag">vargottama</span>}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -74,6 +79,7 @@ export default function App() {
   const [readingError, setReadingError] = useState('')
   const [loadingReading, setLoadingReading] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [variant, setVariant] = useState('rasi')
 
   const resultsRef = useRef(null)
 
@@ -144,15 +150,27 @@ export default function App() {
 
           <section className="card two-col">
             <div>
-              <h2>Birth chart</h2>
-              <SouthIndianChart chart={chart} />
+              <div className="card-head">
+                <h2>Birth chart</h2>
+                <div className="tabs" role="tablist" aria-label="Chart type">
+                  <button type="button" role="tab" aria-selected={variant === 'rasi'} onClick={() => setVariant('rasi')}>
+                    Rasi (D1)
+                  </button>
+                  <button type="button" role="tab" aria-selected={variant === 'navamsa'} onClick={() => setVariant('navamsa')}>
+                    Navamsa (D9)
+                  </button>
+                </div>
+              </div>
+              <SouthIndianChart chart={chart} variant={variant} />
               <p className="muted small">
-                Small numbers are houses, counted from the ascendant. Hover a planet for its degree.
+                {variant === 'rasi'
+                  ? 'The main chart. Small numbers are houses, counted from the ascendant. Hover a planet for its degree.'
+                  : 'Each sign divided into nine parts. Traditionally read for the inner strength of each planet, and for marriage.'}
               </p>
             </div>
             <div>
               <h2>Dasha periods</h2>
-              <p className="muted">The major periods of a 120-year cycle, in order.</p>
+              <p className="muted">The major periods of a 120-year cycle. Click a period to see its sub-periods.</p>
               <DashaTimeline chart={chart} />
             </div>
           </section>

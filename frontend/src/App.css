@@ -225,6 +225,11 @@ button { font: inherit; cursor: pointer; }
 .centre strong { font-family: var(--display); color: var(--gold); font-size: 1.15rem; }
 .centre .muted { font-size: 0.72rem; }
 
+/* Chart type switch */
+.tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+.tabs button { background: none; border: 0; color: var(--muted); padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; }
+.tabs button[aria-selected='true'] { background: var(--gold); color: var(--gold-ink); font-weight: 600; }
+
 /* Dashas */
 .timeline {
   position: relative;
@@ -246,17 +251,27 @@ button { font: inherit; cursor: pointer; }
 .now-marker { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; box-shadow: 0 0 0 1px var(--bg); }
 
 .dashas { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
-.dashas li {
+.dashas > li { border: 1px solid var(--line); border-radius: 8px; font-size: 0.93rem; }
+.dasha-row {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
   padding: 7px 12px;
-  border: 1px solid var(--line);
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: left;
   border-radius: 8px;
-  font-size: 0.93rem;
 }
-.dashas li strong { width: 4.8rem; }
-.dashas li.current { border-color: var(--gold); background: rgba(233, 185, 73, 0.12); }
+.dasha-row:hover { background: rgba(255, 255, 255, 0.04); }
+.chevron { color: var(--muted); width: 0.8rem; }
+.subs { list-style: none; margin: 0; padding: 2px 12px 10px 31px; display: grid; gap: 4px; font-size: 0.86rem; }
+.subs li { display: flex; align-items: center; gap: 8px; padding: 3px 8px; border-radius: 6px; }
+.subs li.current { background: rgba(233, 185, 73, 0.18); }
+.sub-lord { width: 8.2rem; }
+.dasha-row strong { width: 4.8rem; }
+.dashas > li.current { border-color: var(--gold); background: rgba(233, 185, 73, 0.12); }
 .dashas .age { margin-left: auto; font-size: 0.8rem; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; margin-right: 8px; }
 .dashas .dot { margin-right: 0; }
