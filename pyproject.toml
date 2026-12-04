@@ -1,0 +1,23 @@
+[project]
+name = "vedic-astrology"
+version = "0.1.0"
+description = "Vedic birth chart calculator with an AI reading layer (planned)"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "pyswisseph>=2.10",
+    "tzdata>=2024.1",
+    "google-genai>=3.7.0",
+    "python-dotenv>=1.2.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "httpx2>=2.17.1",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
