@@ -28,8 +28,9 @@ HTTP_OPTIONS = types.HttpOptions(
 )
 
 GROUND_RULES = """You will receive a chart that has already been calculated: \
-the ascendant, the nine grahas with their sign, house, nakshatra and pada, and \
-the Vimshottari dasha periods. Treat those values as fixed. Base everything \
+the ascendant, the nine grahas with their sign, house, nakshatra and pada, \
+their sign and house on the navamsa (D9) chart, the Vimshottari dasha periods, \
+and the sub-periods (antardashas) of the period running now. Treat those values as fixed. Base everything \
 you say on them and do not state any placement that is not in the data.
 
 Describe what the tradition associates with each placement rather than \
@@ -63,9 +64,23 @@ class ReadingUnavailable(Exception):
     """The answer could not be produced; the message is safe to show a user."""
 
 
+def for_prompt(chart: dict) -> dict:
+    """The chart without the sub-periods of past and future major periods.
+
+    All 81 sub-periods would make the prompt long for little benefit; the ones
+    inside the current period are kept, under "current_dasha".
+    """
+    slim = dict(chart)
+    slim["dashas"] = [
+        {key: value for key, value in dasha.items() if key != "antardashas"}
+        for dasha in chart.get("dashas", [])
+    ]
+    return slim
+
+
 def chart_block(chart: dict) -> str:
     # default=str turns the dasha dates into plain text like "2026-05-17".
-    chart_json = json.dumps(chart, indent=2, default=str)
+    chart_json = json.dumps(for_prompt(chart), indent=2, default=str)
     return f"Here is the calculated chart:\n\n<chart>\n{chart_json}\n</chart>\n\n"
 
 
